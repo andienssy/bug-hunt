@@ -1,0 +1,7 @@
+{
+  "name": "bug-hunt",
+  "version": "1.0.0",
+  "description": "A short QA game: find the 8 bugs hiding in a cinema booking page",
+  "scripts": { "test": "node --test" },
+  "license": "MIT"
+}

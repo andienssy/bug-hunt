@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bug Hunt: a short QA game</title>
+<meta name="description" content="Eight bugs are hiding in a cinema booking page. Find them, file the report, see how a QA engineer thinks.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%9E%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./" aria-label="Bug Hunt, home">Bug<em>Hunt</em></a>
+  <span class="by">a QA game by <a href="https://linkedin.com/in/andiensyaputri">Andieni Dwi Syaputri</a></span>
+</header>
+
+<main>
+  <!-- INTRO -->
+  <section id="intro" class="screen">
+    <p class="kicker">A five minute game for curious people</p>
+    <h1>Eight bugs are hiding<br>in a cinema booking page.</h1>
+    <p class="lede">Book a ticket the way a customer would. When something looks wrong, switch on report mode, point at it, and file a bug report. Fewer false alarms and clearer reports score higher.</p>
+    <button class="btn primary" id="start" type="button">Start hunting</button>
+    <ol class="steps">
+      <li><b>1</b><span><strong>Use the page.</strong> Pick a show, choose seats, apply a voucher, pay. Poke at anything.</span></li>
+      <li><b>2</b><span><strong>Spot something off?</strong> Press <kbd>Report mode</kbd>, then tap the part that looks wrong.</span></li>
+      <li><b>3</b><span><strong>File the report.</strong> Choose a type and severity, and describe it in a sentence.</span></li>
+    </ol>
+  </section>
+
+  <!-- GAME -->
+  <section id="game" class="screen" hidden>
+    <div class="hud" role="region" aria-label="Game status">
+      <div class="stat"><span>Found</span><b id="s-found">0/8</b></div>
+      <div class="stat"><span>Score</span><b id="s-score">0</b></div>
+      <div class="stat"><span>Time</span><b id="s-time">00:00</b></div>
+      <div class="actions">
+        <button class="btn mode" id="mode" type="button" aria-pressed="false">Report mode</button>
+        <button class="btn ghost" id="hint" type="button" title="Costs 3 points">Hint</button>
+        <button class="btn ghost" id="finish" type="button">Finish</button>
+      </div>
+    </div>
+    <p class="banner" id="banner" role="status" aria-live="polite" hidden></p>
+
+    <div class="stage">
+      <div class="device" id="app" aria-label="Cinema booking page to test">
+        <div class="app-head">
+          <span class="logo" data-i="logo" data-label="Cinema logo">Lumière<i>cinema</i></span>
+          <ol class="progress" id="progress"><li class="on">Show</li><li>Seats</li><li>Checkout</li><li>Done</li></ol>
+        </div>
+
+        <!-- step 1 -->
+        <div class="panel" id="p1">
+          <h2 class="movie" data-i="movie" data-label="Movie title">The Last Monsoon</h2>
+          <p class="meta">Drama &middot; 2h 04m &middot; Studio 1</p>
+          <div class="dates" data-i="dates" data-label="Date picker" id="dates">
+            <button type="button" class="chip on">Fri 13</button><button type="button" class="chip">Sat 14</button><button type="button" class="chip">Sun 15</button>
+          </div>
+          <ul class="shows">
+            <li data-i="showtime-1230" data-label="12:30 show"><span class="t">12:30</span><span class="p">Rp 50.000</span><button type="button" class="btn small" data-go="2">Select</button></li>
+            <li data-i="showtime-1500" data-label="15:00 show"><span class="t">15:00</span><span class="p">Rp 50.000</span><button type="button" class="btn small" data-go="2">Select</button></li>
+            <li data-i="showtime-1730" data-label="17:30 show"><span class="t">17:30</span><span class="p"><em class="sold">Sold out</em></span><button type="button" class="btn small" data-go="2">Select</button></li>
+            <li data-i="showtime-2000" data-label="20:00 show"><span class="t">20:00</span><span class="p">Rp 50.000</span><button type="button" class="btn small" data-go="2">Select</button></li>
+          </ul>
+        </div>
+
+        <!-- step 2 -->
+        <div class="panel" id="p2" hidden>
+          <h2 class="step-title">Choose your seats</h2>
+          <p class="rule" data-i="seat-limit" data-label="Seat limit note">Maximum 6 seats per booking.</p>
+          <div class="screen-bar" aria-hidden="true">Screen</div>
+          <div class="seats" id="seats" data-i="seatmap" data-label="Seat map"></div>
+          <ul class="legend" data-i="legend" data-label="Seat legend">
+            <li><span class="sw av"></span>Avaliable</li><li><span class="sw sel"></span>Selected</li><li><span class="sw tk"></span>Taken</li>
+          </ul>
+          <div class="summary">
+            <div id="seat-sum" data-i="seat-total" data-label="Seat summary and price" aria-live="polite">No seats selected</div>
+            <button type="button" class="link" id="clear" data-i="clear" data-label="Clear seats button">Clear seats</button>
+          </div>
+          <p class="msg" id="seat-msg" role="alert"></p>
+          <div class="nav"><button type="button" class="btn ghost" data-go="1">Back</button><button type="button" class="btn dark" id="to3">Continue</button></div>
+        </div>
+
+        <!-- step 3 -->
+        <div class="panel" id="p3" hidden>
+          <h2 class="step-title">Checkout</h2>
+          <label class="field" data-i="name" data-label="Name field"><span>Full name</span><input id="f-name" autocomplete="name" placeholder="Your name"></label>
+          <label class="field" data-i="email" data-label="Email field"><span>Email</span><input id="f-email" autocomplete="email" placeholder="you@example.com"></label>
+          <div class="field" data-i="voucher" data-label="Voucher section">
+            <span>Voucher</span>
+            <div class="row"><input id="f-code" placeholder="Voucher code" aria-label="Voucher code"><button type="button" class="btn small" id="apply">Apply</button></div>
+            <div class="tries">Try <button type="button" class="chip" data-code="WELCOME20">WELCOME20</button><button type="button" class="chip" data-code="GIFT80">GIFT80</button></div>
+            <p class="msg" id="v-msg" role="status"></p>
+          </div>
+          <dl class="order">
+            <div><dt>Tickets</dt><dd id="o-sub"></dd></div>
+            <div><dt>Voucher</dt><dd id="o-disc">&ndash;</dd></div>
+            <div class="grand" data-i="total" data-label="Order total"><dt>Total</dt><dd id="o-total"></dd></div>
+          </dl>
+          <button type="button" class="btn dark wide" id="pay" data-i="pay" data-label="Pay button">Pay now</button>
+          <p class="terms" data-i="terms" data-label="Terms text">By paying you accept our terms of service and cancellation policy.</p>
+          <p class="msg" id="pay-msg" role="alert"></p>
+          <div class="nav"><button type="button" class="btn ghost" data-go="2">Back</button></div>
+        </div>
+
+        <!-- step 4 -->
+        <div class="panel" id="p4" hidden>
+          <h2 class="step-title">You&rsquo;re all set</h2>
+          <p class="meta">Show this code at the counter.</p>
+          <div class="code" data-i="code" data-label="Booking code">LMR-48213</div>
+          <dl class="order">
+            <div><dt>Seats</dt><dd id="c-seats"></dd></div>
+            <div class="grand" data-i="confirm-total" data-label="Confirmation total"><dt>Total paid</dt><dd id="c-total"></dd></div>
+          </dl>
+          <div class="nav"><button type="button" class="btn ghost" id="again">Book another</button></div>
+        </div>
+      </div>
+
+      <aside class="log" aria-label="Your reports">
+        <h3>Your reports</h3>
+        <p class="empty" id="log-empty">Nothing filed yet. Use the page, and when something looks wrong, switch on Report mode.</p>
+        <ul id="log"></ul>
+      </aside>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section id="results" class="screen" hidden>
+    <p class="kicker">Your result</p>
+    <h1 id="r-rank"></h1>
+    <p class="lede" id="r-line"></p>
+    <div class="cards">
+      <div class="card"><span>Score</span><b id="r-score"></b><small id="r-pct"></small></div>
+      <div class="card"><span>Bugs found</span><b id="r-found"></b><small id="r-time"></small></div>
+      <div class="card"><span>Your style</span><b class="small-b" id="r-profile"></b><small id="r-extra"></small></div>
+    </div>
+    <div class="traits" id="traits"></div>
+    <div class="cta-row">
+      <button class="btn primary" id="again2" type="button">Play again</button>
+      <button class="btn ghost" id="copy" type="button">Copy my result</button>
+    </div>
+    <h2 class="reveal-title">The eight bugs</h2>
+    <p class="lede small">What was wrong, how to find it, and why a QA engineer cares.</p>
+    <div id="reveal"></div>
+    <p class="about">Built by <a href="https://linkedin.com/in/andiensyaputri">Andieni Dwi Syaputri</a>, QA engineer. Bug patterns in this game come from the kinds of defects found in real counter and payment systems; the page and its data are fictional.</p>
+  </section>
+</main>
+
+<dialog id="report" aria-labelledby="r-title">
+  <form id="report-form" method="dialog">
+    <p class="kicker">New bug report</p>
+    <h2 id="r-title">You are reporting: <span id="r-target"></span></h2>
+    <fieldset>
+      <legend>What kind of problem is it?</legend>
+      <div class="opts" id="opt-cat"></div>
+    </fieldset>
+    <fieldset>
+      <legend>How serious is it?</legend>
+      <div class="opts" id="opt-sev"></div>
+    </fieldset>
+    <label class="field"><span>What did you see? <small>(optional, but good reports explain)</small></span>
+      <textarea id="r-note" rows="3" placeholder="When I did this, I expected that, but I got this."></textarea></label>
+    <p class="msg" id="r-err" role="alert"></p>
+    <div class="nav"><button type="button" class="btn ghost" id="r-cancel">Cancel</button><button type="submit" class="btn dark">File report</button></div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="src/scoring.js"></script>
+<script src="src/app.js"></script>
+</body>
+</html>
